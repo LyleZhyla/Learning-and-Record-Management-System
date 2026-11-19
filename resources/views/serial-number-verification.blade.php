@@ -27,6 +27,11 @@
                 <section class="card" style="margin-top:1rem;border-color:#9ad8c4">
                     <div class="card-heading"><div><span class="eyebrow">Verified official record</span><h3>Serial number is valid</h3><p>This record matches a serial number encoded from an official file received by the NSTP office.</p></div><span class="status-badge active"><i></i>Verified</span></div>
                     <dl class="visible-data-grid"><div><dt>Serial number</dt><dd>{{ $serialRecord->serial_number }}</dd></div><div><dt>Graduate</dt><dd>{{ $serialRecord->student->name }}</dd></div><div><dt>NSTP component</dt><dd>{{ $serialRecord->release->component->code }} — {{ $serialRecord->release->component->name }}</dd></div><div><dt>Academic year</dt><dd>{{ $serialRecord->release->academic_year }}</dd></div><div><dt>Semester</dt><dd>{{ \App\Models\NstpSection::SEMESTERS[$serialRecord->release->semester] ?? str($serialRecord->release->semester)->headline() }}</dd></div><div><dt>Office received record</dt><dd>{{ $serialRecord->release->received_at->format('M d, Y') }}</dd></div></dl>
+                    <div class="instructions-box" role="status" style="margin-top:1.25rem">
+                        <strong style="display:block;color:var(--navy);font-size:13px">Next step</strong>
+                        <p style="margin:.35rem 0 1rem">Review the graduate and NSTP details above. If they are correct, keep this serial number for your records. If you need an official certification or need to report incorrect details, submit a records and assistance request to the NSTP Office.</p>
+                        <a class="primary-button compact" href="{{ route('service-requests.create') }}">Request records assistance <span aria-hidden="true">→</span></a>
+                    </div>
                 </section>
             @else
                 <div class="alert danger" role="alert" style="margin-top:1rem"><strong>No matching official record.</strong> Check the complete serial number and try again, or contact the NSTP office for verification.</div>

@@ -76,9 +76,18 @@ class SerialNumberVerificationTest extends TestCase
         ]);
 
         $this->get('/verify/serial?serial_number=nstp-03-2026-00999')
-            ->assertOk()->assertSee('Serial number is valid')->assertSee($graduate->name)->assertSee('CWTS');
+            ->assertOk()
+            ->assertSee('Serial number is valid')
+            ->assertSee($graduate->name)
+            ->assertSee('CWTS')
+            ->assertSee('Next step')
+            ->assertSee('Request records assistance')
+            ->assertSee(route('service-requests.create'), false);
         $this->get('/verify/serial?serial_number=NSTP-03-2026-00000')
-            ->assertOk()->assertSee('No matching official record')->assertDontSee($graduate->name);
+            ->assertOk()
+            ->assertSee('No matching official record')
+            ->assertDontSee($graduate->name)
+            ->assertDontSee('Request records assistance');
     }
 
     public function test_super_admin_and_nstp_admin_can_upload_files_and_encode_serial_numbers(): void
