@@ -41,7 +41,6 @@
                 <a class="nav-link {{ request()->routeIs('admin.users.*') && !$managingStudentAccount ? 'active' : '' }}" href="{{ route('admin.users.index') }}" data-admin-tour="staff">
                     <span class="nav-icon">♙</span> Staff Accounts
                 </a>
-                <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}"><span class="nav-icon">⚿</span> Roles &amp; Permissions</a>
                 <a class="nav-link {{ $managingStudentAccount ? 'active' : '' }}" href="{{ route('admin.students.index') }}" data-admin-tour="students"><span class="nav-icon">♟</span> Student Accounts</a>
                 <a class="nav-link {{ request()->routeIs('admin.registrations.*') ? 'active' : '' }}" href="{{ route('admin.registrations.index') }}"><span class="nav-icon">▣</span> Registration Reviews</a>
                 <p class="nav-label">Program Setup</p>
@@ -59,7 +58,6 @@
                 <a class="nav-link {{ request()->routeIs('admin.early-warning.*') ? 'active' : '' }}" href="{{ route('admin.early-warning.index') }}"><span class="nav-icon">⚠</span> Early Warning @if($sidebarPortalNotificationCounts['early_warning'])<span class="nav-count">{{ $sidebarPortalNotificationCounts['early_warning'] > 99 ? '99+' : $sidebarPortalNotificationCounts['early_warning'] }}</span>@endif</a>
                 <a class="nav-link {{ request()->routeIs('admin.community-registry.*') ? 'active' : '' }}" href="{{ route('admin.community-registry.index') }}"><span class="nav-icon">◇</span> Partners &amp; Needs</a>
                 <a class="nav-link {{ request()->routeIs('admin.rotc-approvals.*') ? 'active' : '' }}" href="{{ route('admin.rotc-approvals.index') }}"><span class="nav-icon">✓</span> ROTC Approvals</a>
-                <a class="nav-link {{ request()->routeIs('admin.document-forms.*') ? 'active' : '' }}" href="{{ route('admin.document-forms.index') }}"><span class="nav-icon">▧</span> Documents &amp; Forms</a>
                 <p class="nav-label">Reports & Records</p>
                 <a class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}" data-admin-tour="reports"><span class="nav-icon">◫</span> Reports Center</a>
                 <a class="nav-link {{ request()->routeIs('admin.ched-applications.*') ? 'active' : '' }}" href="{{ route('admin.ched-applications.index') }}"><span class="nav-icon">↗</span> CHED Applications</a>
@@ -69,6 +67,13 @@
                 <a class="nav-link {{ request()->routeIs('admin.settings.edit') ? 'active' : '' }}" href="{{ route('admin.settings.edit') }}"><span class="nav-icon">◆</span> Branding Configuration</a>
                 <a class="nav-link {{ request()->routeIs('admin.settings.security') ? 'active' : '' }}" href="{{ route('admin.settings.security') }}"><span class="nav-icon">⚿</span> Account Protection</a>
                 <a class="nav-link {{ request()->routeIs('admin.landing-page.*') ? 'active' : '' }}" href="{{ route('admin.landing-page.edit') }}"><span class="nav-icon">▤</span> Landing Page Editor</a>
+                <p class="nav-label">System Configuration</p>
+                <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}"><span class="nav-icon">⚿</span> User Roles</a>
+                <a class="nav-link {{ request()->routeIs('admin.document-forms.*') ? 'active' : '' }}" href="{{ route('admin.document-forms.index') }}"><span class="nav-icon">▧</span> Documents / Forms</a>
+                <a class="nav-link {{ request()->routeIs('admin.review-categories.*') ? 'active' : '' }}" href="{{ route('admin.review-categories.index') }}"><span class="nav-icon">◫</span> Review Categories</a>
+                <a class="nav-link {{ request()->routeIs('admin.workflows.*') ? 'active' : '' }}" href="{{ route('admin.workflows.index') }}"><span class="nav-icon">⇄</span> Workflow Rules</a>
+                <a class="nav-link {{ request()->routeIs('admin.notification-rules.*') ? 'active' : '' }}" href="{{ route('admin.notification-rules.index') }}"><span class="nav-icon">◇</span> Notifications</a>
+                <a class="nav-link {{ request()->routeIs('admin.policies.*') ? 'active' : '' }}" href="{{ route('admin.policies.index') }}"><span class="nav-icon">✓</span> Policies / Requirements</a>
                 <p class="nav-label">System Administration</p>
                 <a class="nav-link {{ request()->routeIs('admin.privacy-compliance.*') ? 'active' : '' }}" href="{{ route('admin.privacy-compliance.index') }}"><span class="nav-icon">⚖</span> Privacy &amp; Compliance</a>
                 @if(auth()->user()->isSystemAdmin())<a class="nav-link {{ request()->routeIs('admin.institutions.*') ? 'active' : '' }}" href="{{ route('admin.institutions.index') }}"><span class="nav-icon">▦</span> Institutions &amp; Campuses</a>@endif

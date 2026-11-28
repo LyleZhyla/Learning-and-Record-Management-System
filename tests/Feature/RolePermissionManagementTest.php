@@ -81,6 +81,30 @@ class RolePermissionManagementTest extends TestCase
             ->assertDontSee('Landing Page Editor');
     }
 
+    public function test_super_admin_sidebar_groups_all_configuration_modules(): void
+    {
+        $superAdmin = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+
+        $this->actingAs($superAdmin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSeeTextInOrder([
+                'System Configuration',
+                'User Roles',
+                'Documents / Forms',
+                'Review Categories',
+                'Workflow Rules',
+                'Notifications',
+                'Policies / Requirements',
+                'System Administration',
+            ])
+            ->assertSee(route('admin.roles.index'), false)
+            ->assertSee(route('admin.document-forms.index'), false)
+            ->assertSee(route('admin.review-categories.index'), false)
+            ->assertSee(route('admin.workflows.index'), false)
+            ->assertSee(route('admin.notification-rules.index'), false)
+            ->assertSee(route('admin.policies.index'), false);
+    }
+
     public function test_custom_role_permissions_are_enforced_and_hidden_from_navigation(): void
     {
         $role = Role::create([
