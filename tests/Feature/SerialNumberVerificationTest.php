@@ -47,7 +47,8 @@ class SerialNumberVerificationTest extends TestCase
         $this->actingAs($coordinator)->get('/coordinator/serial-numbers/'.$release->id.'/encode')
             ->assertOk()
             ->assertSee('Dedicated encoding list')
-            ->assertSee('Missing serial number');
+            ->assertSee('Missing serial number')
+            ->assertSee('Example: NSTP-CWTS-2026-00001', false);
 
         $this->actingAs($coordinator)->put('/coordinator/serial-numbers/'.$release->id.'/students/'.$enrollment->id, [
             'serial_number' => 'nstp-03-2026-00125',
