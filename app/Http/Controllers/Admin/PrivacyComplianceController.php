@@ -103,7 +103,7 @@ class PrivacyComplianceController extends Controller
 
     public function exportRequest(DataPrivacyRequest $privacyRequest, PrivacyDataExportService $exports): JsonResponse
     {
-        abort_unless($privacyRequest->request_type === 'export', 404);
+        abort_unless($privacyRequest->isExportRequest(), 404);
 
         return response()->json($exports->build($privacyRequest), 200, [
             'Content-Disposition' => 'attachment; filename="'.$privacyRequest->reference_number.'.json"',

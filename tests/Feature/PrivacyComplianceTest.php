@@ -174,6 +174,31 @@ class PrivacyComplianceTest extends TestCase
             ->assertDontSee('private-student@example.test');
     }
 
+    public function test_admin_can_view_and_export_a_legacy_access_request(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        $student = User::factory()->create(['role' => 'student', 'email' => 'legacy-access@example.test']);
+        $privacyRequest = DataPrivacyRequest::create([
+            'requester_user_id' => $student->id,
+            'reference_number' => 'PRV-2026-LEGACY01',
+            'requester_name' => $student->name,
+            'requester_email' => $student->email,
+            'request_type' => 'access',
+            'details' => 'Provide a copy of my student data.',
+            'status' => 'in_review',
+            'due_at' => now()->addDays(15),
+        ]);
+
+        $this->actingAs($admin)->get('/admin/privacy-compliance')
+            ->assertOk()
+            ->assertSee('Data export/access')
+            ->assertSee('Download subject data JSON');
+
+        $this->actingAs($admin)->get('/admin/privacy-compliance/requests/'.$privacyRequest->id.'/export')
+            ->assertOk()
+            ->assertJsonPath('account.email', 'legacy-access@example.test');
+    }
+
     public function test_incident_reporting_and_response_are_traceable(): void
     {
         $this->post('/privacy/incidents', [

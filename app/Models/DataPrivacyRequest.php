@@ -21,4 +21,16 @@ class DataPrivacyRequest extends Model
     {
         return ['due_at' => 'datetime', 'completed_at' => 'datetime'];
     }
+
+    public function typeLabel(): string
+    {
+        $type = $this->request_type === 'access' ? 'export' : $this->request_type;
+
+        return self::TYPES[$type] ?? str((string) $this->request_type)->replace('_', ' ')->headline()->toString();
+    }
+
+    public function isExportRequest(): bool
+    {
+        return in_array($this->request_type, ['export', 'access'], true);
+    }
 }
