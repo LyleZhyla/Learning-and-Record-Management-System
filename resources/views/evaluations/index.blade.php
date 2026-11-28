@@ -14,7 +14,18 @@
             @if($enrollment?->section?->facilitator)
                 <p>{{ $enrollment->section->code }} · {{ $enrollment->section->facilitator->name }}</p>
                 @foreach($criteria['student_instructor'] as $key => $label)
-                    <label class="field-group"><span>{{ $label }}</span><select name="ratings[{{ $key }}]" required><option value="">Choose 1–5</option>@for($score = 5; $score >= 1; $score--)<option value="{{ $score }}" @selected((string)old('ratings.'.$key, $studentInstructorEvaluation?->answers[$key] ?? '') === (string)$score)>{{ $score }} — {{ $score === 5 ? 'Excellent' : ($score === 1 ? 'Needs significant improvement' : '') }}</option>@endfor</select></label>
+                    @php($selectedRating = (string) old('ratings.'.$key, $studentInstructorEvaluation?->answers[$key] ?? ''))
+                    <fieldset class="evaluation-rating-field">
+                        <legend>{{ $label }}</legend>
+                        <div class="evaluation-rating-options">
+                            @foreach([1 => 'Needs improvement', 2 => 'Fair', 3 => 'Good', 4 => 'Very good', 5 => 'Excellent'] as $score => $ratingLabel)
+                                <label for="student-rating-{{ $key }}-{{ $score }}">
+                                    <input id="student-rating-{{ $key }}-{{ $score }}" type="radio" name="ratings[{{ $key }}]" value="{{ $score }}" @checked($selectedRating === (string) $score) required>
+                                    <span><strong>{{ $score }}</strong><small>{{ $ratingLabel }}</small></span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
                 @endforeach
                 <label class="field-group"><span>Comments or suggestions</span><textarea name="comments" rows="4" maxlength="3000">{{ old('comments', $studentInstructorEvaluation?->comments) }}</textarea></label>
                 <button class="primary-button" type="submit">{{ $studentInstructorEvaluation ? 'Update evaluation' : 'Submit evaluation' }}</button>

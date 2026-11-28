@@ -20,7 +20,13 @@ class EvaluationManagementTest extends TestCase
         [$component, $section, $student, $facilitator] = $this->sectionWorkspace();
 
         $this->actingAs($student)->get('/student/evaluations')
-            ->assertOk()->assertSee($facilitator->name)->assertSee('Evaluate your instructor');
+            ->assertOk()
+            ->assertSee($facilitator->name)
+            ->assertSee('Evaluate your instructor')
+            ->assertSee('type="radio"', false)
+            ->assertSee('name="ratings[clarity]"', false)
+            ->assertSee('Excellent')
+            ->assertDontSee('<select name="ratings[', false);
         $this->actingAs($student)->post('/student/evaluations/instructor', $this->ratings('student_instructor', 5, 'Clear and supportive.'))
             ->assertRedirect()->assertSessionHasNoErrors();
         $this->actingAs($student)->post('/student/evaluations/instructor', $this->ratings('student_instructor', 4, 'Updated response.'))
