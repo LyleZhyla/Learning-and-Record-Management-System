@@ -125,7 +125,7 @@
                 <div class="section-intro activities-intro"><div><p class="eyebrow light"><span></span> <span data-landing-preview="activities_eyebrow">{{ $landing['activities_eyebrow'] }}</span></p><h2 id="activities-title" data-landing-preview="activities_title">{{ $landing['activities_title'] }}</h2></div><p data-landing-preview="activities_intro">{{ $landing['activities_intro'] }}</p></div>
                 <div class="gallery-filters" role="group" aria-label="Filter activities by NSTP component"><button class="is-active" type="button" data-gallery-filter="all">All components</button>@foreach($offeredComponents as $code)<button type="button" data-gallery-filter="{{ strtolower($code) }}">{{ $code }}</button>@endforeach</div>
                 <div class="activity-grid" data-gallery>
-                    @foreach($landingMedia as $media)
+                    @forelse($landingMedia as $media)
                         <a class="activity-card {{ $media->type === 'video' ? 'video-card' : '' }}" data-categories="{{ $media->component }}" href="{{ $media->fileUrl() }}" target="_blank" rel="noopener">
                             @if($media->type === 'video')
                                 <video muted playsinline preload="metadata"><source src="{{ $media->fileUrl() }}"></video><span class="play-mark" aria-hidden="true">▶</span>
@@ -136,9 +136,25 @@
                             <div><h3>{{ $media->title }}</h3>@if($media->description)<p>{{ $media->description }}</p>@endif</div>
                             @if($media->location)<small>{{ $media->location }}</small>@endif
                         </a>
-                    @endforeach
+                    @empty
+                        <a class="activity-card activity-featured" data-categories="rotc" href="{{ asset('images/landing/activity-rotc-first-aid.webp') }}" target="_blank" rel="noopener">
+                            <img src="{{ asset('images/landing/activity-rotc-first-aid.webp') }}" alt="ROTC cadets participating in first-aid and disaster-response training" loading="lazy">
+                            <span class="activity-meta">ROTC</span>
+                            <div><h3>Disaster Readiness and First-Aid Training</h3><p>Cadets strengthen teamwork, discipline, and emergency-response skills through practical community safety exercises.</p></div>
+                        </a>
+                        <a class="activity-card" data-categories="cwts" href="{{ asset('images/landing/activity-cwts-environment.webp') }}" target="_blank" rel="noopener">
+                            <img src="{{ asset('images/landing/activity-cwts-environment.webp') }}" alt="CWTS volunteers conducting a riverside cleanup and tree-planting activity" loading="lazy">
+                            <span class="activity-meta">CWTS</span>
+                            <div><h3>Environmental Community Action</h3><p>Student volunteers work with residents to clean waterways and nurture a greener, healthier community.</p></div>
+                        </a>
+                        <a class="activity-card" data-categories="lts" href="{{ asset('images/landing/activity-lts-literacy.webp') }}" target="_blank" rel="noopener">
+                            <img src="{{ asset('images/landing/activity-lts-literacy.webp') }}" alt="LTS volunteers leading a reading session for young learners" loading="lazy">
+                            <span class="activity-meta">LTS</span>
+                            <div><h3>Community Reading and Learning Session</h3><p>Literacy volunteers guide young learners through engaging reading activities and supportive instruction.</p></div>
+                        </a>
+                    @endforelse
                 </div>
-                <p class="gallery-empty" data-gallery-empty @if($landingMedia->isNotEmpty()) hidden @endif>No media has been published for this component yet.</p><p class="media-credit" data-landing-preview="activities_credit">{{ $landing['activities_credit'] }}</p>
+                <p class="gallery-empty" data-gallery-empty hidden>No media has been published for this component yet.</p><p class="media-credit" data-landing-preview="activities_credit">{{ $landing['activities_credit'] }}</p>
             </div>
         </section>
 
