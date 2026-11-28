@@ -36,9 +36,16 @@ class NotificationRuleConfigurationTest extends TestCase
 
         $this->actingAs($superAdmin)->get(route('admin.notification-rules.index'))
             ->assertOk()
-            ->assertSee('Notifications Configuration')
-            ->assertSee('Portal channels')
-            ->assertSee('Available placeholders');
+            ->assertSee('Notification Settings')
+            ->assertSee('Choose how people are notified')
+            ->assertSee('When is this sent?')
+            ->assertSee('Who receives it?')
+            ->assertSee('Where should people see it?')
+            ->assertSee('As soon as the event happens')
+            ->assertSee('Customize the message (optional)')
+            ->assertSee('Automatic details you can insert')
+            ->assertDontSee('Portal channels')
+            ->assertDontSee('Available placeholders');
         $this->actingAs($superAdmin)->get(route('admin.notification-rules.index', ['module' => 'attendance']))
             ->assertOk()
             ->assertSee('Attendance Notifications')

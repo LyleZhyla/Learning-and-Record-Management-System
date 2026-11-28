@@ -4,6 +4,8 @@ return [
     'announcement' => [
         'name' => 'Announcements',
         'description' => 'Notifies the intended portal audience when an announcement is published.',
+        'trigger' => 'After an announcement is published.',
+        'recipients' => 'The audience selected for the announcement.',
         'title_template' => '{announcement_title}',
         'body_template' => '{announcement_body}',
         'placeholders' => ['announcement_title', 'announcement_body', 'author_name'],
@@ -11,6 +13,8 @@ return [
     'message' => [
         'name' => 'Messages',
         'description' => 'Notifies recipients about unread direct and group messages.',
+        'trigger' => 'After a direct or group message is sent.',
+        'recipients' => 'The person or group receiving the message.',
         'title_template' => 'New message from {sender_name}',
         'body_template' => '{message_body}',
         'placeholders' => ['sender_name', 'message_body', 'group_name'],
@@ -18,6 +22,8 @@ return [
     'service_request' => [
         'name' => 'New Service Requests',
         'description' => 'Notifies active NSTP administrators when a public service request is submitted.',
+        'trigger' => 'After someone submits a public service request.',
+        'recipients' => 'Active NSTP administrators who handle service requests.',
         'title_template' => 'New service request: {request_reference}',
         'body_template' => '{requester_name} submitted a {request_type} request.',
         'placeholders' => ['request_reference', 'requester_name', 'request_type'],
@@ -25,6 +31,8 @@ return [
     'learning_material' => [
         'name' => 'New Learning Materials',
         'description' => 'Notifies relevant students and staff when learning material is published.',
+        'trigger' => 'After learning material is published.',
+        'recipients' => 'Students and staff assigned to the selected component or section.',
         'title_template' => 'New learning material',
         'body_template' => '{material_title} is now available in Learning Materials.',
         'placeholders' => ['material_title', 'component_code', 'section_code'],
@@ -32,6 +40,8 @@ return [
     'assessment' => [
         'name' => 'New Assessments',
         'description' => 'Notifies the assigned section and staff when an assessment is published.',
+        'trigger' => 'After an assessment is published.',
+        'recipients' => 'Students and staff assigned to the assessment section.',
         'title_template' => 'New assessment',
         'body_template' => '{assessment_title} is now available in Assessments.',
         'placeholders' => ['assessment_title', 'component_code', 'section_code'],
@@ -39,6 +49,8 @@ return [
     'late_attendance' => [
         'name' => 'Late Attendance',
         'description' => 'Alerts the student and relevant staff when attendance is marked late.',
+        'trigger' => 'After a student is marked late in an attendance session.',
+        'recipients' => 'The student and authorized staff assigned to the section.',
         'title_template' => 'Late attendance update',
         'body_template' => '{student_name} was marked LATE for {session_title}.',
         'placeholders' => ['student_name', 'session_title', 'status', 'section_code'],
@@ -46,6 +58,8 @@ return [
     'absent_attendance' => [
         'name' => 'Absent Attendance',
         'description' => 'Alerts the student and relevant staff when attendance is marked absent.',
+        'trigger' => 'After a student is marked absent in an attendance session.',
+        'recipients' => 'The student and authorized staff assigned to the section.',
         'title_template' => 'Absent attendance update',
         'body_template' => '{student_name} was marked ABSENT for {session_title}.',
         'placeholders' => ['student_name', 'session_title', 'status', 'section_code'],
@@ -53,6 +67,8 @@ return [
     'early_warning' => [
         'name' => 'Early-warning interventions',
         'description' => 'Alerts the student, assigned facilitator, and component coordinator when an intervention opens or escalates.',
+        'trigger' => 'After a student support case is opened or its risk level increases.',
+        'recipients' => 'The student, assigned facilitator, and component coordinator.',
         'title_template' => 'Early-warning intervention for {student_name}',
         'body_template' => '{student_name} requires follow-up in {section_code}.',
         'placeholders' => ['student_name', 'section_code', 'risk_score', 'severity'],
