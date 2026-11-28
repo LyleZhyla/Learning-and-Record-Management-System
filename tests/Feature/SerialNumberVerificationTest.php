@@ -62,7 +62,7 @@ class SerialNumberVerificationTest extends TestCase
         ]);
     }
 
-    public function test_public_verifier_returns_only_an_exact_recorded_serial_number(): void
+    public function test_public_verifier_finds_a_serial_record_only_for_an_exact_registered_student_name(): void
     {
         Storage::fake('local');
         [$coordinator, $facilitator, $section, $graduate] = $this->programData();
@@ -76,18 +76,20 @@ class SerialNumberVerificationTest extends TestCase
             'encoded_by' => $coordinator->id,
         ]);
 
-        $this->get('/verify/serial?serial_number=nstp-03-2026-00999')
+        $this->get('/verify/serial?student_name='.urlencode(strtolower($graduate->name)))
             ->assertOk()
-            ->assertSee('Serial number is valid')
+            ->assertSee('Official serial number found')
             ->assertSee($graduate->name)
+            ->assertSee('NSTP-03-2026-00999')
             ->assertSee('CWTS')
             ->assertSee('Next step')
             ->assertSee('Request records assistance')
             ->assertSee(route('service-requests.create'), false);
-        $this->get('/verify/serial?serial_number=NSTP-03-2026-00000')
+        $this->get('/verify/serial?student_name='.urlencode('Qualified'))
             ->assertOk()
-            ->assertSee('No matching official record')
+            ->assertSee('No official record found for this name')
             ->assertDontSee($graduate->name)
+            ->assertDontSee('NSTP-03-2026-00999')
             ->assertDontSee('Request records assistance');
     }
 

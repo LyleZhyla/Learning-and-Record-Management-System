@@ -1,44 +1,91 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NSTP Serial Number Verifier · {{ config('app.name') }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/branding/tau-logo.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}"><x-theme-init />
-</head>
-<body class="auth-body">
-<x-theme-toggle />
-<main style="min-height:100vh;display:grid;place-items:center;padding:2rem">
-    <div style="width:min(760px,100%)">
-        <a class="brand" href="{{ route('login') }}" style="margin-bottom:1.5rem"><x-system-brand subtitle="Official NSTP Record Verification" /></a>
-        <section class="card" style="padding:2rem">
-            <img class="snapie-character snapie-registration-character" src="{{ asset('images/characters/snapie-qr.webp') }}" alt="SNAPIE mascot presenting serial number verification">
-            <div class="auth-heading" style="margin-bottom:1.5rem"><span class="eyebrow">Public verification service</span><h1 style="font-size:2rem">Verify an NSTP serial number</h1><p>Enter the complete serial number issued by CHED and recorded by the authorized NSTP office.</p></div>
-            <form method="GET" action="{{ route('serial-numbers.verify') }}" class="auth-form">
-                <label for="serial_number">NSTP serial number</label>
-                <input id="serial_number" name="serial_number" value="{{ request('serial_number') }}" maxlength="100" autocomplete="off" required placeholder="Enter the complete serial number">
-                <button class="primary-button" type="submit" style="margin-top:1rem">Verify official record <span>→</span></button>
-            </form>
-        </section>
+@extends('layouts.public-service')
 
-        @if($searched)
-            @if($serialRecord)
-                <section class="card" style="margin-top:1rem;border-color:#9ad8c4">
-                    <div class="card-heading"><div><span class="eyebrow">Verified official record</span><h3>Serial number is valid</h3><p>This record matches a serial number encoded from an official file received by the NSTP office.</p></div><span class="status-badge active"><i></i>Verified</span></div>
-                    <dl class="visible-data-grid"><div><dt>Serial number</dt><dd>{{ $serialRecord->serial_number }}</dd></div><div><dt>Graduate</dt><dd>{{ $serialRecord->student->name }}</dd></div><div><dt>NSTP component</dt><dd>{{ $serialRecord->release->component->code }} — {{ $serialRecord->release->component->name }}</dd></div><div><dt>Academic year</dt><dd>{{ $serialRecord->release->academic_year }}</dd></div><div><dt>Semester</dt><dd>{{ \App\Models\NstpSection::SEMESTERS[$serialRecord->release->semester] ?? str($serialRecord->release->semester)->headline() }}</dd></div><div><dt>Office received record</dt><dd>{{ $serialRecord->release->received_at->format('M d, Y') }}</dd></div></dl>
-                    <div class="instructions-box" role="status" style="margin-top:1.25rem">
-                        <strong style="display:block;color:var(--navy);font-size:13px">Next step</strong>
-                        <p style="margin:.35rem 0 1rem">Review the graduate and NSTP details above. If they are correct, keep this serial number for your records. If you need an official certification or need to report incorrect details, submit a records and assistance request to the NSTP Office.</p>
-                        <a class="primary-button compact" href="{{ route('service-requests.create') }}">Request records assistance <span aria-hidden="true">→</span></a>
-                    </div>
-                </section>
-            @else
-                <div class="alert danger" role="alert" style="margin-top:1rem"><strong>No matching official record.</strong> Check the complete serial number and try again, or contact the NSTP office for verification.</div>
-            @endif
-        @endif
-        <p style="margin-top:1.25rem;text-align:center"><a class="text-link" href="{{ route('login') }}">Return to account sign in</a></p>
+@section('title', 'NSTP Serial Number Verification')
+
+@push('head')
+    <link rel="stylesheet" href="{{ asset('css/serial-number-verification.css') }}?v={{ substr(sha1_file(public_path('css/serial-number-verification.css')), 0, 12) }}">
+@endpush
+
+@section('content')
+<section class="serial-verifier-hero">
+    <div class="page-shell serial-verifier-grid">
+        <div class="serial-verifier-intro">
+            <p class="eyebrow dark"><span></span>Official public verification service</p>
+            <h1>Find an NSTP<br><em>serial number.</em></h1>
+            <p class="serial-verifier-lead">Enter the student's complete registered name to find the corresponding official NSTP serial record encoded by the authorized NSTP Office.</p>
+            <ul class="serial-trust-list" aria-label="Verification service benefits">
+                <li><span aria-hidden="true">✓</span><div><strong>Official source</strong><small>Checks the institution's recorded serial-number releases.</small></div></li>
+                <li><span aria-hidden="true">⌕</span><div><strong>Name-based lookup</strong><small>Uses the student's complete registered name.</small></div></li>
+                <li><span aria-hidden="true">◈</span><div><strong>Privacy-conscious</strong><small>Only essential completion details are shown publicly.</small></div></li>
+            </ul>
+        </div>
+
+        <div class="serial-verifier-card">
+            <img class="serial-verifier-mascot" src="{{ asset('images/characters/snapie-qr.webp') }}" alt="" aria-hidden="true">
+            <div class="serial-card-heading">
+                <span class="serial-card-icon" aria-hidden="true">✓</span>
+                <div><small>Record lookup</small><h2>Enter the student's full name</h2></div>
+            </div>
+            <p class="serial-card-copy">Use the complete name exactly as it appears in the official student record.</p>
+            <form method="GET" action="{{ route('serial-numbers.verify') }}#verification-result" class="serial-verifier-form">
+                <label for="student_name">Student's complete name</label>
+                <div class="serial-input-wrap">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="student_name" name="student_name" value="{{ request('student_name') }}" maxlength="160" autocomplete="name" spellcheck="false" required aria-describedby="student-name-example" placeholder="Juan Santos Santos">
+                </div>
+                <small id="student-name-example">Enter the full registered name, including the middle name when applicable.</small>
+                <button class="serial-verify-button" type="submit">Find official serial record</button>
+            </form>
+            <div class="serial-privacy-note"><span aria-hidden="true">i</span><p><strong>No account is required.</strong> This lookup does not modify the official student record.</p></div>
+        </div>
     </div>
-</main>
-<script src="{{ asset('js/theme.js') }}"></script>
-</body></html>
+</section>
+
+@if($searched)
+<section class="serial-result-section" id="verification-result" aria-live="polite">
+    <div class="page-shell serial-result-shell">
+        @if($serialRecord)
+            <article class="serial-result-card is-verified">
+                <div class="serial-result-heading">
+                    <span class="serial-result-icon" aria-hidden="true">✓</span>
+                    <div><p>Verified official record</p><h2>Official serial number found</h2><span>The student's name matches an NSTP record encoded by the authorized office.</span></div>
+                    <strong class="serial-valid-badge"><i></i> Verified</strong>
+                </div>
+                <div class="serial-number-banner"><span>NSTP serial number</span><strong>{{ $serialRecord->serial_number }}</strong></div>
+                <dl class="serial-record-grid">
+                    <div><dt>Graduate</dt><dd>{{ $serialRecord->student->name }}</dd></div>
+                    <div><dt>NSTP component</dt><dd>{{ $serialRecord->release->component->code }}<small>{{ $serialRecord->release->component->name }}</small></dd></div>
+                    <div><dt>Academic year</dt><dd>{{ $serialRecord->release->academic_year }}</dd></div>
+                    <div><dt>Semester</dt><dd>{{ \App\Models\NstpSection::SEMESTERS[$serialRecord->release->semester] ?? str($serialRecord->release->semester)->headline() }}</dd></div>
+                    <div><dt>Record received</dt><dd>{{ $serialRecord->release->received_at->format('F j, Y') }}</dd></div>
+                    <div><dt>Record status</dt><dd><span class="serial-inline-status">Officially recorded</span></dd></div>
+                </dl>
+                <div class="serial-result-actions">
+                    <div><small>Next step</small><strong>Need a certification or correction?</strong><span>Send a records and assistance request to the NSTP Office.</span></div>
+                    <a class="serial-secondary-button" href="{{ route('service-requests.create') }}">Request records assistance</a>
+                    <a class="serial-text-button" href="{{ route('serial-numbers.verify') }}">Verify another number</a>
+                </div>
+            </article>
+        @else
+            <article class="serial-result-card is-invalid" role="alert">
+                <div class="serial-result-heading">
+                    <span class="serial-result-icon" aria-hidden="true">!</span>
+                    <div><p>Verification unsuccessful</p><h2>No official record found for this name</h2><span>We could not find an exact full-name match in the recorded NSTP serial releases.</span></div>
+                </div>
+                <div class="serial-invalid-number"><span>Searched student name</span><strong>{{ request('student_name') }}</strong></div>
+                <ol class="serial-checklist">
+                    <li><span>1</span>Check the spelling and order of the student's name.</li>
+                    <li><span>2</span>Include the complete middle name when it appears in the record.</li>
+                    <li><span>3</span>Contact the NSTP Office if the student should already have a serial number.</li>
+                </ol>
+                <div class="serial-result-actions">
+                    <div><strong>Still unable to verify?</strong><span>The NSTP Office can review the record details.</span></div>
+                    <a class="serial-secondary-button" href="{{ route('service-requests.create') }}">Contact the NSTP Office</a>
+                    <a class="serial-text-button" href="#student_name">Try again</a>
+                </div>
+            </article>
+        @endif
+    </div>
+</section>
+@endif
+@endsection
