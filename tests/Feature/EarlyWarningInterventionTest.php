@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Assessment;
 use App\Models\Institution;
 use App\Models\NstpComponent;
 use App\Models\NstpEnrollment;
@@ -24,6 +25,19 @@ class EarlyWarningInterventionTest extends TestCase
     public function test_risk_breach_opens_an_assigned_case_and_alerts_student_facilitator_and_coordinator(): void
     {
         [$component, $coordinator, $facilitator, $student, $section] = $this->records();
+        foreach (['Community Reflection Journal', 'Disaster Readiness Quiz', 'Service Learning Report'] as $title) {
+            Assessment::create([
+                'section_id' => $section->id,
+                'created_by' => $facilitator->id,
+                'title' => $title,
+                'type' => 'activity',
+                'max_score' => 100,
+                'weight' => 20,
+                'due_at' => now()->subDays(3),
+                'status' => 'published',
+                'published_at' => now()->subWeek(),
+            ]);
+        }
 
         $snapshot = app(EarlyWarningService::class)->synchronize($student, $section, $this->riskSummary());
 
@@ -40,7 +54,17 @@ class EarlyWarningInterventionTest extends TestCase
         $studentAlert = StudentNotification::where('user_id', $student->id)->where('type', StudentNotification::EARLY_WARNING)->firstOrFail();
         $this->actingAs($student)->get("/notifications/events/{$studentAlert->id}/open")
             ->assertRedirect("/student/early-warning/{$case->id}");
-        $this->actingAs($student)->get("/student/early-warning/{$case->id}")->assertOk()->assertSee('Risk score history');
+        $this->actingAs($facilitator)->get('/facilitator/early-warning')
+            ->assertOk()
+            ->assertSee($student->name)
+            ->assertSee('3 overdue')
+            ->assertSee('View missing work &amp; intervention', false);
+        $this->actingAs($student)->get("/student/early-warning/{$case->id}")
+            ->assertOk()
+            ->assertSee('Missing submissions')
+            ->assertSee('Community Reflection Journal')
+            ->assertSee('Not submitted')
+            ->assertSee('Risk score history');
     }
 
     public function test_coordinator_can_configure_only_their_component_thresholds(): void

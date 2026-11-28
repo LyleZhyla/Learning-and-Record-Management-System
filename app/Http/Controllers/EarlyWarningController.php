@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Assessment;
 use App\Models\InterventionActivity;
 use App\Models\NstpComponent;
 use App\Models\NstpSection;
@@ -43,10 +44,27 @@ class EarlyWarningController extends Controller
         abort_unless($this->visibleInterventions($request->user())->whereKey($intervention->id)->exists(), 404);
         $intervention->load(['student', 'section.component', 'assignee', 'creator', 'riskSnapshot', 'activities.actor']);
         $snapshots = StudentRiskSnapshot::where('student_id', $intervention->student_id)->where('section_id', $intervention->section_id)->latest('calculated_at')->get();
+        $assessmentWork = Assessment::query()
+            ->where('section_id', $intervention->section_id)
+            ->where('status', 'published')
+            ->with(['submissions' => fn ($query) => $query->where('student_id', $intervention->student_id)])
+            ->orderBy('due_at')
+            ->orderBy('title')
+            ->get();
+        $missingSubmissions = $assessmentWork
+            ->filter(fn (Assessment $assessment) => $assessment->due_at?->isPast() && ! $assessment->submissions->first()?->submitted_at)
+            ->values();
+        $awaitingGrading = $assessmentWork
+            ->filter(function (Assessment $assessment): bool {
+                $submission = $assessment->submissions->first();
+
+                return (bool) $submission?->submitted_at && $submission->score === null;
+            })
+            ->values();
         $assignees = $this->eligibleAssignees($intervention->section)->get();
         $canManage = ! $request->user()->isStudent();
 
-        return view('early-warning.show', compact('intervention', 'snapshots', 'assignees', 'canManage'));
+        return view('early-warning.show', compact('intervention', 'snapshots', 'missingSubmissions', 'awaitingGrading', 'assignees', 'canManage'));
     }
 
     public function updateThreshold(Request $request, NstpComponent $component): RedirectResponse

@@ -5,6 +5,22 @@
 @php($routePrefix = str(request()->route()->getName())->before('.early-warning'))
 <div class="page-actions"><div><span class="eyebrow">{{ $intervention->section->component->code }} · {{ $intervention->section->name }}</span><h2>{{ $intervention->student->name }}</h2><p>{{ $intervention->student->email }} · Opened {{ $intervention->created_at->format('M j, Y g:i A') }}</p></div><a class="secondary-outline-button" href="{{ route($routePrefix.'.early-warning.index') }}">← All cases</a></div>
 <section class="progress-overview-grid"><article class="card"><small>Latest risk score</small><strong>{{ $snapshots->first()?->risk_score ?? 0 }}/100</strong></article><article class="card"><small>Status</small><strong>{{ App\Models\StudentIntervention::STATUSES[$intervention->status] }}</strong></article><article class="card"><small>Assigned adviser</small><strong>{{ $intervention->assignee?->name ?? 'Unassigned' }}</strong></article></section>
+<section class="card user-table-card">
+    <div class="section-heading">
+        <div><span class="eyebrow">Submission check</span><h3>Missing submissions</h3><p>These overdue requirements have no recorded submission and should guide the intervention.</p></div>
+        <span class="status-badge {{ $missingSubmissions->isEmpty() ? 'active' : 'pending' }}">{{ $missingSubmissions->count() }} overdue</span>
+    </div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Requirement</th><th>Type</th><th>Due date</th><th>Delay</th><th>Status</th></tr></thead><tbody>
+    @forelse($missingSubmissions as $assessment)
+        <tr><td><strong>{{ $assessment->title }}</strong></td><td>{{ App\Models\Assessment::TYPES[$assessment->type] ?? str($assessment->type)->headline() }}</td><td>{{ $assessment->due_at->format('M j, Y g:i A') }}</td><td>{{ $assessment->due_at->diffForHumans(now(), ['syntax' => Carbon\CarbonInterface::DIFF_ABSOLUTE]) }} overdue</td><td><span class="status-badge pending">Not submitted</span></td></tr>
+    @empty
+        <tr><td colspan="5"><div class="empty-state"><strong>No overdue missing submissions</strong><span>All requirements that are already due have a recorded submission.</span></div></td></tr>
+    @endforelse
+    </tbody></table></div>
+    @if($awaitingGrading->isNotEmpty())
+        <p><strong>{{ $awaitingGrading->count() }} submitted requirement(s) awaiting grading:</strong> {{ $awaitingGrading->pluck('title')->join(', ') }}.</p>
+    @endif
+</section>
 @if($canManage)<section class="card"><div class="section-heading"><div><span class="eyebrow">Intervention response</span><h3>Action plan and follow-up</h3></div></div><form method="POST" action="{{ route($routePrefix.'.early-warning.update',$intervention) }}" class="form-grid">@csrf @method('PUT')
 <label class="field-group"><span>Responsible adviser/staff</span><select name="assigned_to"><option value="">Unassigned</option>@foreach($assignees as $staff)<option value="{{ $staff->id }}" @selected($intervention->assigned_to===$staff->id)>{{ $staff->name }} · {{ $staff->roleLabel() }}</option>@endforeach</select></label>
 <label class="field-group"><span>Referral type</span><select name="referral_type">@foreach(App\Models\StudentIntervention::REFERRAL_TYPES as $key=>$label)<option value="{{ $key }}" @selected($intervention->referral_type===$key)>{{ $label }}</option>@endforeach</select></label>
