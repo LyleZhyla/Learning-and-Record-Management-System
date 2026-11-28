@@ -37,6 +37,10 @@ class PrivacyComplianceController extends Controller
             'drills' => BackupRestorationDrill::query()->latest('started_at')->limit(15)->get(),
             'analytics' => $analytics->summary(),
             'archives' => auth()->user()->isSystemAdmin() ? $backups->archives() : collect(),
+            'requestStatuses' => DataPrivacyRequest::STATUSES,
+            'incidentStatuses' => PrivacyIncident::STATUSES,
+            'retentionRecordTypes' => RetentionPolicy::RECORD_TYPES,
+            'retentionDispositions' => RetentionPolicy::DISPOSITIONS,
         ]);
     }
 

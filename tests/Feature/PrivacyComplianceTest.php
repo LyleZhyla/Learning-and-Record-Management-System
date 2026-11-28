@@ -169,6 +169,13 @@ class PrivacyComplianceTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/privacy-compliance')
             ->assertOk()
+            ->assertSee('Work that needs attention')
+            ->assertSee('Active privacy notice')
+            ->assertSee('aria-label="Privacy and compliance sections"', false)
+            ->assertSee('id="privacy-requests"', false)
+            ->assertSee('id="privacy-incidents"', false)
+            ->assertSee('id="privacy-retention"', false)
+            ->assertSee('Publish a new privacy notice version')
             ->assertSee('Groups below 5 are suppressed')
             ->assertSee('&lt;5', false)
             ->assertDontSee('private-student@example.test');
