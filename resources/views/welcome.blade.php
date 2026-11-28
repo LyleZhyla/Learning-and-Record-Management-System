@@ -46,7 +46,12 @@
                     [$landing['hero_slide_3_url'], 'center 44%'],
                     [$landing['hero_slide_4_url'], 'center 36%'],
                 ] as [$image, $position])
-                    <figure class="hero-slide {{ $loop->first ? 'is-active' : '' }}" data-hero-slide style="--slide-position: {{ $position }}"><img src="{{ $image }}" alt="" @if($loop->first) fetchpriority="high" @else loading="lazy" @endif></figure>
+                    @php
+                        $imageUrl = Str::startsWith($image, ['http://', 'https://'])
+                            ? $image
+                            : asset(ltrim($image, '/'));
+                    @endphp
+                    <figure class="hero-slide {{ $loop->first ? 'is-active' : '' }}" data-hero-slide style="--slide-position: {{ $position }}"><img src="{{ $imageUrl }}" alt="" @if($loop->first) fetchpriority="high" @else loading="lazy" @endif></figure>
                 @endforeach
             </div>
             <div class="hero-shade hero-shade-horizontal" aria-hidden="true"></div>
@@ -93,15 +98,23 @@
                 @endphp
                 <div class="component-tabs" role="tablist" aria-label="NSTP components">
                     @foreach($offeredComponents as $code)
-                        @php($slug = strtolower($code))
+                        @php
+                            $slug = strtolower($code);
+                        @endphp
                         <button type="button" role="tab" aria-selected="{{ $loop->first ? 'true' : 'false' }}" aria-controls="component-{{ $slug }}" id="tab-{{ $slug }}" data-component-tab="{{ $slug }}"><span>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><strong>{{ $code }}</strong><small>{{ $componentPresentation[$code]['tagline'] }}</small></button>
                     @endforeach
                 </div>
                 <div class="component-panels">
                     @foreach($offeredComponents as $code)
-                        @php($slug = strtolower($code))
-                        @php($presentation = $componentPresentation[$code])
-                        <article class="component-panel {{ $loop->first ? 'is-active' : '' }}" id="component-{{ $slug }}" role="tabpanel" aria-labelledby="tab-{{ $slug }}" data-component-panel="{{ $slug }}" @if(!$loop->first) hidden @endif><div class="component-image {{ $code === 'LTS' ? 'lts-image' : '' }}"><img src="{{ $landing[$presentation['image']] }}" alt="{{ $presentation['alt'] }}" loading="lazy" data-landing-preview-image="{{ $presentation['image'] }}"><img class="component-mark" src="{{ $components->get($code)?->logoUrl() ?: asset('images/branding/'.$slug.'-logo.png') }}" alt=""></div><div class="component-content"><p class="component-code">{{ $components->get($code)?->name ?? $presentation['name'] }}</p><h3 data-landing-preview="{{ $presentation['title'] }}">{{ $landing[$presentation['title']] }}</h3><p data-landing-preview="{{ $presentation['body'] }}">{{ $landing[$presentation['body']] }}</p><ul>@foreach($presentation['items'] as $item)<li>{{ $item }}</li>@endforeach</ul><a class="button button-outline" href="{{ route('register') }}">Begin registration <span aria-hidden="true">→</span></a></div></article>
+                        @php
+                            $slug = strtolower($code);
+                            $presentation = $componentPresentation[$code];
+                            $componentImage = $landing[$presentation['image']];
+                            $componentImageUrl = Str::startsWith($componentImage, ['http://', 'https://'])
+                                ? $componentImage
+                                : asset(ltrim($componentImage, '/'));
+                        @endphp
+                        <article class="component-panel {{ $loop->first ? 'is-active' : '' }}" id="component-{{ $slug }}" role="tabpanel" aria-labelledby="tab-{{ $slug }}" data-component-panel="{{ $slug }}" @if(!$loop->first) hidden @endif><div class="component-image {{ $code === 'LTS' ? 'lts-image' : '' }}"><img src="{{ $componentImageUrl }}" alt="{{ $presentation['alt'] }}" loading="lazy" data-landing-preview-image="{{ $presentation['image'] }}"><img class="component-mark" src="{{ $components->get($code)?->logoUrl() ?: asset('images/branding/'.$slug.'-logo.png') }}" alt=""></div><div class="component-content"><p class="component-code">{{ $components->get($code)?->name ?? $presentation['name'] }}</p><h3 data-landing-preview="{{ $presentation['title'] }}">{{ $landing[$presentation['title']] }}</h3><p data-landing-preview="{{ $presentation['body'] }}">{{ $landing[$presentation['body']] }}</p><ul>@foreach($presentation['items'] as $item)<li>{{ $item }}</li>@endforeach</ul><a class="button button-outline" href="{{ route('register') }}">Begin registration <span aria-hidden="true">→</span></a></div></article>
                     @endforeach
                 </div>
             </div>

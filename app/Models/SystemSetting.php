@@ -59,13 +59,13 @@ class SystemSetting extends Model
         'components_eyebrow' => 'Program options',
         'components_title' => 'NSTP Program Components',
         'components_intro' => 'Students complete one of three components according to their chosen area of national and community service.',
-        'rotc_image_url' => 'https://tau.edu.ph/images/Content/2025/613.png',
+        'rotc_image_url' => '/images/landing/component-rotc-leadership.webp',
         'rotc_title' => 'Military training and national defense readiness',
         'rotc_body' => 'ROTC provides military education and training that prepares students for national defense and public-service leadership.',
-        'cwts_image_url' => 'https://tau.edu.ph/images/Content/2026/64.png',
+        'cwts_image_url' => '/images/landing/component-cwts-community-service.webp',
         'cwts_title' => 'Community welfare and civic engagement',
         'cwts_body' => 'CWTS equips students to design and carry out activities that improve health, education, environment, safety, and community welfare.',
-        'lts_image_url' => 'https://www.tau.edu.ph/images/2025/Content/509.png',
+        'lts_image_url' => '/images/landing/component-lts-literacy-session.webp',
         'lts_title' => 'Literacy and numeracy education',
         'lts_body' => 'LTS trains students to teach literacy and numeracy skills to children, out-of-school youth, and other community members who need support.',
         'activities_eyebrow' => 'News and media',
@@ -189,8 +189,21 @@ class SystemSetting extends Model
     public static function landingPageContent(): array
     {
         $stored = json_decode((string) static::query()->where('key', 'landing_page_content')->value('value'), true);
+        $content = array_replace(self::LANDING_PAGE_DEFAULTS, is_array($stored) ? array_intersect_key($stored, self::LANDING_PAGE_DEFAULTS) : []);
 
-        return array_replace(self::LANDING_PAGE_DEFAULTS, is_array($stored) ? array_intersect_key($stored, self::LANDING_PAGE_DEFAULTS) : []);
+        $legacyComponentImages = [
+            'rotc_image_url' => 'https://tau.edu.ph/images/Content/2025/613.png',
+            'cwts_image_url' => 'https://tau.edu.ph/images/Content/2026/64.png',
+            'lts_image_url' => 'https://www.tau.edu.ph/images/2025/Content/509.png',
+        ];
+
+        foreach ($legacyComponentImages as $key => $legacyUrl) {
+            if ($content[$key] === $legacyUrl) {
+                $content[$key] = self::LANDING_PAGE_DEFAULTS[$key];
+            }
+        }
+
+        return $content;
     }
 
     public static function inactivityTimeoutMinutes(): int
