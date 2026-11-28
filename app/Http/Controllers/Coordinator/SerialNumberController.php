@@ -177,6 +177,7 @@ class SerialNumberController extends Controller
 
         return view('coordinator.serial-numbers.show', [
             'serialNumberRelease' => $serialNumberRelease,
+            'sourceFileAvailable' => Storage::disk('local')->exists($serialNumberRelease->source_file_path),
             'graduates' => $this->paginateCollection($graduates, $request),
             'encoded' => $encoded,
             'encodedCount' => $encoded->count(),
@@ -215,10 +216,15 @@ class SerialNumberController extends Controller
         return back()->with('status', 'CHED serial number saved for '.$enrollment->student->name.'.');
     }
 
-    public function download(Request $request, NstpSerialNumberRelease $serialNumberRelease): StreamedResponse
+    public function download(Request $request, NstpSerialNumberRelease $serialNumberRelease): StreamedResponse|RedirectResponse
     {
         $this->authorizeRelease($request, $serialNumberRelease);
-        abort_unless(Storage::disk('local')->exists($serialNumberRelease->source_file_path), 404);
+
+        if (! Storage::disk('local')->exists($serialNumberRelease->source_file_path)) {
+            return back()->withErrors([
+                'source_file' => 'The source file for this serial-number release is unavailable. Upload a replacement official release before encoding from it.',
+            ]);
+        }
 
         return Storage::disk('local')->download(
             $serialNumberRelease->source_file_path,

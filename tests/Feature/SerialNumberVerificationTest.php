@@ -91,6 +91,30 @@ class SerialNumberVerificationTest extends TestCase
             ->assertDontSee('Request records assistance');
     }
 
+    public function test_missing_release_source_file_returns_to_the_encoding_page_instead_of_404(): void
+    {
+        Storage::fake('local');
+        [$coordinator, $facilitator, $section, $graduate] = $this->programData();
+        $enrollment = $this->enroll($graduate, $section);
+        $this->grade($graduate, $section, $facilitator, 90);
+        $this->finalizeTerm($coordinator, $section);
+        $release = $this->release($coordinator, $section);
+
+        Storage::disk('local')->delete($release->source_file_path);
+
+        $this->actingAs($coordinator)
+            ->get('/coordinator/serial-numbers/'.$release->id)
+            ->assertOk()
+            ->assertSee('Source file unavailable')
+            ->assertDontSee('href="'.route('coordinator.serial-numbers.download', $release).'"', false);
+
+        $this->from('/coordinator/serial-numbers/'.$release->id)
+            ->actingAs($coordinator)
+            ->get('/coordinator/serial-numbers/'.$release->id.'/source-file')
+            ->assertRedirect('/coordinator/serial-numbers/'.$release->id)
+            ->assertSessionHasErrors('source_file');
+    }
+
     public function test_super_admin_and_nstp_admin_can_upload_files_and_encode_serial_numbers(): void
     {
         Storage::fake('local');

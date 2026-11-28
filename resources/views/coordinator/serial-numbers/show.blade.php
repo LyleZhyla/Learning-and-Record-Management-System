@@ -5,7 +5,11 @@
 @section('content')
 <section class="serial-encode-hero">
     <div><a href="{{ route($routePrefix.'.serial-numbers.index', ['academic_year' => $serialNumberRelease->academic_year]) }}">← {{ $serialNumberRelease->academic_year }} registry</a><span class="eyebrow">{{ $serialNumberRelease->component->code }} · {{ $serialNumberRelease->academic_year }}</span><h2>Encode CHED serial numbers</h2><p>{{ \App\Models\NstpSection::SEMESTERS[$serialNumberRelease->semester] ?? str($serialNumberRelease->semester)->headline() }} · Enter each serial exactly as it appears in the official source file.</p></div>
-    <a class="secondary-button" href="{{ route($routePrefix.'.serial-numbers.download', $serialNumberRelease) }}">Download source file</a>
+    @if($sourceFileAvailable)
+        <a class="secondary-button" href="{{ route($routePrefix.'.serial-numbers.download', $serialNumberRelease) }}">Download source file</a>
+    @else
+        <span class="secondary-button" aria-disabled="true" title="The uploaded source file is missing">Source file unavailable</span>
+    @endif
 </section>
 
 <section class="metric-grid serial-encode-metrics" aria-label="Batch encoding progress">
